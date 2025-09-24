@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio - RPA Inventario{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-4 mb-4">
+            <i class="fas fa-robot me-3"></i>
+            RPA Inventario de Equipos
+        </h1>
+        <p class="lead mb-4">
+            Sistema automatizado para comparar inventarios Excel y detectar cambios en equipos
+        </p>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="d-flex align-items-center justify-content-center mb-3">
+                    <span class="me-2">Estado de MongoDB:</span>
+                    <span id="mongo-status" class="status-indicator status-disconnected" title="Verificando..."></span>
+                    <span class="text-light">Base de Datos</span>
+                </div>
+            </div>
+        </div>
+        <a href="{{ url_for('upload_files') }}" class="btn btn-light btn-lg">
+            <i class="fas fa-upload me-2"></i>
+            Comenzar Análisis
+        </a>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-upload fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">1. Subir Inventarios</h5>
+                    <p class="card-text">
+                        Sube tus archivos Excel de inventario actual y actualizado.
+                        El sistema acepta archivos .xlsx y .xls.
+                    </p>
+                    <a href="{{ url_for('upload_files') }}" class="btn btn-primary">
+                        <i class="fas fa-file-excel me-1"></i>
+                        Subir Archivos
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-cogs fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">2. Procesar Datos</h5>
+                    <p class="card-text">
+                        El RPA analiza automáticamente los inventarios, detecta cambios,
+                        equipos nuevos y dados de baja.
+                    </p>
+                    <button class="btn btn-success" disabled>
+                        <i class="fas fa-robot me-1"></i>
+                        Automático
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-bar fa-3x text-info mb-3"></i>
+                    <h5 class="card-title">3. Ver Resultados</h5>
+                    <p class="card-text">
+                        Revisa los reportes detallados con estadísticas,
+                        cambios detectados y logs completos.
+                    </p>
+                    <a href="{{ url_for('results') }}" class="btn btn-info">
+                        <i class="fas fa-eye me-1"></i>
+                        Ver Reportes
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Características del Sistema -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h2 class="text-center mb-4">
+                <i class="fas fa-star text-warning me-2"></i>
+                Características del Sistema
+            </h2>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-check-circle text-success me-3"></i>
+                <div>
+                    <strong>Detección Automática de Cambios</strong>
+                    <small class="d-block text-muted">
+                        Identifica modificaciones en asignaciones, especificaciones y ubicaciones
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-check-circle text-success me-3"></i>
+                <div>
+                    <strong>Validación de Estructura</strong>
+                    <small class="d-block text-muted">
+                        Verifica automáticamente la integridad de los datos de inventario
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-check-circle text-success me-3"></i>
+                <div>
+                    <strong>Reportes Detallados</strong>
+                    <small class="d-block text-muted">
+                        Genera informes HTML con estadísticas completas y logs de ejecución
+                    </small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-check-circle text-success me-3"></i>
+                <div>
+                    <strong>Almacenamiento en MongoDB</strong>
+                    <small class="d-block text-muted">
+                        Guarda resultados en base de datos para consultas posteriores
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información técnica -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-info-circle text-primary me-2"></i>
+                        Estructura Requerida del Excel
+                    </h5>
+                    <p class="card-text">
+                        Los archivos Excel deben contener las siguientes columnas principales:
+                    </p>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-angle-right text-primary me-1"></i> <strong>CODIGO</strong> - Identificador único del equipo</li>
+                                <li><i class="fas fa-angle-right text-primary me-1"></i> <strong>EQUIPO</strong> - Descripción del equipo</li>
+                                <li><i class="fas fa-angle-right text-primary me-1"></i> <strong>TIPO DE EQUIPO</strong> - Categoría del equipo</li>
+                                <li><i class="fas fa-angle-right text-primary me-1"></i> <strong>MARCA</strong> - Marca del fabricante</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li><i class="fas fa-angle-right text-primary me-1"></i> <strong>MODELO</strong> - Modelo específico</li>
+                                <li><i class="fas fa-angle-right text-primary me-1"></i> <strong>NOMBRES Y APELLIDOS COMPLETOS</strong> - Usuario asignado</li>
+                                <li><i class="fas fa-angle-right text-primary me-1"></i> <strong>DEPENDENCIA</strong> - Área o sucursal</li>
+                                <li><i class="fas fa-angle-right text-primary me-1"></i> <strong>DEPARTAMENTO / UNIDAD</strong> - Departamento específico</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

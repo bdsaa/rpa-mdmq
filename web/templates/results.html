@@ -1,0 +1,307 @@
+{% extends "base.html" %}
+
+{% block title %}Resultados - RPA Inventario{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Resultados del Análisis RPA
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if log_available or report_available %}
+                    <p class="text-success mb-4">
+                        <i class="fas fa-check-circle me-2"></i>
+                        El análisis RPA se ha ejecutado. Los reportes están disponibles para descarga.
+                    </p>
+
+                    <!-- Reportes disponibles -->
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100 {% if log_available %}border-success{% else %}border-secondary{% endif %}">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-file-alt fa-3x {% if log_available %}text-success{% else %}text-muted{% endif %} mb-3"></i>
+                                    <h5 class="card-title">Log Detallado</h5>
+                                    <p class="card-text">
+                                        Registro completo de la ejecución del RPA con timestamps,
+                                        validaciones y pasos ejecutados.
+                                    </p>
+                                    {% if log_available %}
+                                    <a href="{{ url_for('download_report', file_type='log') }}" class="btn btn-success">
+                                        <i class="fas fa-download me-1"></i>
+                                        Descargar Log
+                                    </a>
+                                    {% else %}
+                                    <button class="btn btn-secondary" disabled>
+                                        <i class="fas fa-times me-1"></i>
+                                        No Disponible
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <div class="card h-100 {% if report_available %}border-info{% else %}border-secondary{% endif %}">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-chart-line fa-3x {% if report_available %}text-info{% else %}text-muted{% endif %} mb-3"></i>
+                                    <h5 class="card-title">Reporte Ejecutivo</h5>
+                                    <p class="card-text">
+                                        Resumen ejecutivo con estadísticas, gráficos de ejecución
+                                        y métricas del análisis.
+                                    </p>
+                                    {% if report_available %}
+                                    <a href="{{ url_for('download_report', file_type='report') }}" class="btn btn-info">
+                                        <i class="fas fa-download me-1"></i>
+                                        Descargar Reporte
+                                    </a>
+                                    {% else %}
+                                    <button class="btn btn-secondary" disabled>
+                                        <i class="fas fa-times me-1"></i>
+                                        No Disponible
+                                    </button>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Información adicional -->
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Información de los Reportes
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="text-primary">Log Detallado</h6>
+                                    <ul class="list-unstyled small">
+                                        <li><i class="fas fa-check text-success me-1"></i> Timestamps de cada operación</li>
+                                        <li><i class="fas fa-check text-success me-1"></i> Validaciones realizadas</li>
+                                        <li><i class="fas fa-check text-success me-1"></i> Errores y advertencias</li>
+                                        <li><i class="fas fa-check text-success me-1"></i> Datos procesados</li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="text-primary">Reporte Ejecutivo</h6>
+                                    <ul class="list-unstyled small">
+                                        <li><i class="fas fa-check text-success me-1"></i> Resumen de ejecución</li>
+                                        <li><i class="fas fa-check text-success me-1"></i> Estadísticas de equipos</li>
+                                        <li><i class="fas fa-check text-success me-1"></i> Tests ejecutados</li>
+                                        <li><i class="fas fa-check text-success me-1"></i> Tiempo de ejecución</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% else %}
+                    <!-- No hay reportes disponibles -->
+                    <div class="text-center py-5">
+                        <i class="fas fa-exclamation-triangle fa-4x text-warning mb-4"></i>
+                        <h5 class="text-muted mb-3">No hay reportes disponibles</h5>
+                        <p class="text-muted mb-4">
+                            No se han encontrado reportes de ejecución del RPA.
+                            Ejecuta el análisis primero para generar los reportes.
+                        </p>
+                        <a href="{{ url_for('upload_files') }}" class="btn btn-primary">
+                            <i class="fas fa-upload me-1"></i>
+                            Subir Archivos y Ejecutar RPA
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Estado del sistema -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-server me-2"></i>
+                        Estado del Sistema
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <div class="text-center">
+                                <div class="mb-2">
+                                    <span id="mongo-status-icon" class="status-indicator status-disconnected"></span>
+                                    <strong>MongoDB</strong>
+                                </div>
+                                <small class="text-muted" id="mongo-status-text">Verificando...</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="text-center">
+                                <div class="mb-2">
+                                    <span id="files-status-icon" class="status-indicator status-disconnected"></span>
+                                    <strong>Archivos</strong>
+                                </div>
+                                <small class="text-muted" id="files-status-text">Verificando...</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="text-center">
+                                <div class="mb-2">
+                                    <span class="status-indicator {% if log_available %}status-connected{% else %}status-disconnected{% endif %}"></span>
+                                    <strong>Log</strong>
+                                </div>
+                                <small class="text-muted">
+                                    {% if log_available %}Disponible{% else %}No disponible{% endif %}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="text-center">
+                                <div class="mb-2">
+                                    <span class="status-indicator {% if report_available %}status-connected{% else %}status-disconnected{% endif %}"></span>
+                                    <strong>Reporte</strong>
+                                </div>
+                                <small class="text-muted">
+                                    {% if report_available %}Disponible{% else %}No disponible{% endif %}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Acciones rápidas -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>
+                        Acciones Rápidas
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-2">
+                            <a href="{{ url_for('upload_files') }}" class="btn btn-outline-primary w-100">
+                                <i class="fas fa-upload me-1"></i>
+                                Nuevo Análisis
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <button class="btn btn-outline-info w-100" onclick="refreshPage()">
+                                <i class="fas fa-sync me-1"></i>
+                                Actualizar Estado
+                            </button>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            {% if log_available and report_available %}
+                            <a href="{{ url_for('download_report', file_type='output') }}" class="btn btn-outline-secondary w-100">
+                                <i class="fas fa-file-code me-1"></i>
+                                Descargar XML
+                            </a>
+                            {% else %}
+                            <button class="btn btn-outline-secondary w-100" disabled>
+                                <i class="fas fa-file-code me-1"></i>
+                                XML No Disponible
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Información de MongoDB -->
+            <div class="card mt-4" id="mongo-info-card" style="display: none;">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-database me-2"></i>
+                        Información de MongoDB
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-2">
+                        <strong>Base de datos:</strong> <code>inventario_equipos</code>
+                    </p>
+                    <p class="mb-2">
+                        <strong>Colección:</strong> <code>comparacion_inventarios</code>
+                    </p>
+                    <p class="mb-0">
+                        Los resultados del análisis se almacenan en MongoDB para consultas posteriores
+                        y análisis histórico de cambios en el inventario.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    checkSystemStatus();
+});
+
+async function checkSystemStatus() {
+    try {
+        // Verificar estado del sistema
+        const response = await fetch('/status');
+        const status = await response.json();
+
+        // Verificar MongoDB
+        const mongoResponse = await fetch('/api/mongo-status');
+        const mongoStatus = await mongoResponse.json();
+
+        updateMongoStatus(mongoStatus);
+        updateFilesStatus(status.files_uploaded);
+
+    } catch (error) {
+        console.error('Error checking system status:', error);
+    }
+}
+
+function updateMongoStatus(mongoStatus) {
+    const icon = document.getElementById('mongo-status-icon');
+    const text = document.getElementById('mongo-status-text');
+    const infoCard = document.getElementById('mongo-info-card');
+
+    if (mongoStatus.connected) {
+        icon.className = 'status-indicator status-connected';
+        text.textContent = 'Conectado';
+        text.className = 'text-success';
+        infoCard.style.display = 'block';
+    } else {
+        icon.className = 'status-indicator status-disconnected';
+        text.textContent = 'Desconectado';
+        text.className = 'text-danger';
+        infoCard.style.display = 'none';
+    }
+}
+
+function updateFilesStatus(filesStatus) {
+    const icon = document.getElementById('files-status-icon');
+    const text = document.getElementById('files-status-text');
+
+    const hasFiles = filesStatus.inventario_actual && filesStatus.inventario_actualizado;
+
+    if (hasFiles) {
+        icon.className = 'status-indicator status-connected';
+        text.textContent = 'Archivos listos';
+        text.className = 'text-success';
+    } else {
+        icon.className = 'status-indicator status-disconnected';
+        text.textContent = 'Sin archivos';
+        text.className = 'text-warning';
+    }
+}
+
+function refreshPage() {
+    location.reload();
+}
+
+// Auto-refresh cada 30 segundos
+setInterval(checkSystemStatus, 30000);
+</script>
+{% endblock %}

@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+
+{% block title %}Previsualización - RPA Inventario{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-eye me-2"></i>
+                        Previsualización de Inventarios
+                    </h4>
+                    <span class="badge bg-light text-dark">
+                        <i class="fas fa-check me-1"></i>
+                        Archivos Subidos
+                    </span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-4">
+                        Los archivos se han subido correctamente. Revisa la información a continuación y procede con el análisis.
+                    </p>
+
+                    <!-- Información de archivos -->
+                    <div class="row mb-4">
+                        {% if file1_info %}
+                        <div class="col-md-6">
+                            <div class="card border-success">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-file-excel text-success me-2"></i>
+                                        Inventario Actual
+                                    </h6>
+                                    {% if file1_name %}
+                                    <small class="text-muted">{{ file1_name }}</small>
+                                    {% endif %}
+                                </div>
+                                <div class="card-body">
+                                    {% if file1_info.error %}
+                                        <div class="alert alert-danger">
+                                            <i class="fas fa-exclamation-triangle me-1"></i>
+                                            Error: {{ file1_info.error }}
+                                        </div>
+                                    {% else %}
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <div class="text-center">
+                                                    <div class="h3 text-success mb-0">{{ file1_info.filas }}</div>
+                                                    <small class="text-muted">Equipos</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="text-center">
+                                                    <div class="h3 text-info mb-0">{{ file1_info.columnas }}</div>
+                                                    <small class="text-muted">Columnas</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <hr>
+                                        <div class="mb-2">
+                                            <strong>Columna CODIGO:</strong>
+                                            {% if file1_info.tiene_codigo %}
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check me-1"></i>Encontrada
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-danger">
+                                                    <i class="fas fa-times me-1"></i>No encontrada
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                        {% if file1_info.columnas_nombres %}
+                                        <div>
+                                            <strong>Columnas principales:</strong>
+                                            <div class="mt-1">
+                                                {% for col in file1_info.columnas_nombres %}
+                                                <span class="badge bg-secondary me-1 mb-1">{{ col }}</span>
+                                                {% endfor %}
+                                                {% if file1_info.columnas > 10 %}
+                                                <span class="text-muted">... y {{ file1_info.columnas - 10 }} más</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if file2_info %}
+                        <div class="col-md-6">
+                            <div class="card border-info">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-file-excel text-info me-2"></i>
+                                        Inventario Actualizado
+                                    </h6>
+                                    {% if file2_name %}
+                                    <small class="text-muted">{{ file2_name }}</small>
+                                    {% endif %}
+                                </div>
+                                <div class="card-body">
+                                    {% if file2_info.error %}
+                                        <div class="alert alert-danger">
+                                            <i class="fas fa-exclamation-triangle me-1"></i>
+                                            Error: {{ file2_info.error }}
+                                        </div>
+                                    {% else %}
+                                        <div class="row">
+                                            <div class="col-6">
+                                                <div class="text-center">
+                                                    <div class="h3 text-success mb-0">{{ file2_info.filas }}</div>
+                                                    <small class="text-muted">Equipos</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="text-center">
+                                                    <div class="h3 text-info mb-0">{{ file2_info.columnas }}</div>
+                                                    <small class="text-muted">Columnas</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <hr>
+                                        <div class="mb-2">
+                                            <strong>Columna CODIGO:</strong>
+                                            {% if file2_info.tiene_codigo %}
+                                                <span class="badge bg-success">
+                                                    <i class="fas fa-check me-1"></i>Encontrada
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-danger">
+                                                    <i class="fas fa-times me-1"></i>No encontrada
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                        {% if file2_info.columnas_nombres %}
+                                        <div>
+                                            <strong>Columnas principales:</strong>
+                                            <div class="mt-1">
+                                                {% for col in file2_info.columnas_nombres %}
+                                                <span class="badge bg-secondary me-1 mb-1">{{ col }}</span>
+                                                {% endfor %}
+                                                {% if file2_info.columnas > 10 %}
+                                                <span class="text-muted">... y {{ file2_info.columnas - 10 }} más</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Validaciones -->
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <h6 class="card-title">
+                                <i class="fas fa-clipboard-check me-2"></i>
+                                Validaciones Previas
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    {% set both_have_codigo = file1_info and file2_info and file1_info.tiene_codigo and file2_info.tiene_codigo %}
+                                    <div class="d-flex align-items-center mb-2">
+                                        {% if both_have_codigo %}
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        <span>Ambos archivos tienen columna CODIGO</span>
+                                        {% else %}
+                                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                        <span>Revisar columna CODIGO en ambos archivos</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    {% set both_have_data = file1_info and file2_info and file1_info.filas > 0 and file2_info.filas > 0 %}
+                                    <div class="d-flex align-items-center mb-2">
+                                        {% if both_have_data %}
+                                        <i class="fas fa-check-circle text-success me-2"></i>
+                                        <span>Ambos archivos contienen datos</span>
+                                        {% else %}
+                                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                        <span>Verificar que ambos archivos tengan datos</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Muestra de datos -->
+                    {% if file1_info and file1_info.muestra_datos and file1_info.muestra_datos|length > 0 %}
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0">
+                                <i class="fas fa-table me-2"></i>
+                                Muestra de Datos - Inventario Actual
+                            </h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-striped">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            {% for col in file1_info.muestra_datos[0].keys() %}
+                                            <th>{{ col }}</th>
+                                            {% endfor %}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for row in file1_info.muestra_datos %}
+                                        <tr>
+                                            {% for value in row.values() %}
+                                            <td>{{ value if value else '-' }}</td>
+                                            {% endfor %}
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Botones de acción -->
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('upload_files') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>
+                            Subir Otros Archivos
+                        </a>
+
+                        <div>
+                            <button type="button" class="btn btn-primary me-2" id="executeBtn">
+                                <i class="fas fa-play me-1"></i>
+                                Ejecutar Análisis RPA
+                            </button>
+                            <a href="{{ url_for('results') }}" class="btn btn-info">
+                                <i class="fas fa-chart-bar me-1"></i>
+                                Ver Resultados Anteriores
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Modal de progreso -->
+                    <div class="modal fade" id="progressModal" tabindex="-1" data-bs-backdrop="static">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content">
+                                <div class="modal-header bg-primary text-white">
+                                    <h5 class="modal-title">
+                                        <i class="fas fa-robot me-2"></i>
+                                        Ejecutando RPA
+                                    </h5>
+                                </div>
+                                <div class="modal-body text-center">
+                                    <div class="spinner-border text-primary mb-3" role="status">
+                                        <span class="visually-hidden">Procesando...</span>
+                                    </div>
+                                    <h6 id="progressStatus">Iniciando análisis de inventarios...</h6>
+                                    <p class="text-muted mb-0" id="progressDetails">
+                                        El sistema está comparando los archivos Excel y detectando cambios.
+                                        Este proceso puede tomar unos minutos.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const executeBtn = document.getElementById('executeBtn');
+    const progressModal = new bootstrap.Modal(document.getElementById('progressModal'));
+    const progressStatus = document.getElementById('progressStatus');
+    const progressDetails = document.getElementById('progressDetails');
+
+    executeBtn.addEventListener('click', async function() {
+        // Mostrar modal de progreso
+        progressModal.show();
+        executeBtn.disabled = true;
+
+        // Simular pasos del proceso
+        const steps = [
+            { text: 'Validando archivos Excel...', detail: 'Verificando estructura y contenido' },
+            { text: 'Cargando inventarios...', detail: 'Leyendo datos de ambos archivos' },
+            { text: 'Comparando equipos...', detail: 'Detectando cambios y coincidencias' },
+            { text: 'Conectando a MongoDB...', detail: 'Estableciendo conexión con la base de datos' },
+            { text: 'Guardando resultados...', detail: 'Almacenando análisis en la base de datos' },
+            { text: 'Generando reportes...', detail: 'Creando informes HTML detallados' }
+        ];
+
+        let currentStep = 0;
+
+        const updateProgress = () => {
+            if (currentStep < steps.length) {
+                progressStatus.textContent = steps[currentStep].text;
+                progressDetails.textContent = steps[currentStep].detail;
+                currentStep++;
+                setTimeout(updateProgress, 2000);
+            }
+        };
+
+        updateProgress();
+
+        try {
+            // Ejecutar RPA
+            const response = await fetch('/execute', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                progressStatus.textContent = '¡Análisis completado exitosamente!';
+                progressDetails.textContent = 'Los resultados están disponibles en la página de reportes.';
+
+                setTimeout(() => {
+                    progressModal.hide();
+                    window.location.href = '/results';
+                }, 2000);
+            } else {
+                progressStatus.textContent = 'Error en el análisis';
+                progressDetails.innerHTML = `
+                    <div class="alert alert-danger mt-3">
+                        <strong>Error:</strong> ${result.error}<br>
+                        <small>${result.stderr || ''}</small>
+                    </div>
+                `;
+                executeBtn.disabled = false;
+            }
+        } catch (error) {
+            progressStatus.textContent = 'Error de conexión';
+            progressDetails.innerHTML = `
+                <div class="alert alert-danger mt-3">
+                    <strong>Error:</strong> ${error.message}
+                </div>
+            `;
+            executeBtn.disabled = false;
+        }
+    });
+});
+</script>
+{% endblock %}

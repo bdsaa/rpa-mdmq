@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% block title %}Subir Archivos - RPA Inventario{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-upload me-2"></i>
+                        Subir Inventarios Excel
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-4">
+                        Selecciona los dos archivos Excel que contienen el inventario actual y el inventario actualizado.
+                        El sistema comparará automáticamente ambos archivos para detectar cambios.
+                    </p>
+
+                    <form method="POST" enctype="multipart/form-data" id="uploadForm">
+                        <!-- Inventario Actual -->
+                        <div class="mb-4">
+                            <label for="inventario_actual" class="form-label">
+                                <i class="fas fa-file-excel text-success me-2"></i>
+                                <strong>Inventario Actual</strong>
+                            </label>
+                            <div class="file-upload-area" id="upload-area-1">
+                                <input type="file"
+                                       class="form-control"
+                                       id="inventario_actual"
+                                       name="inventario_actual"
+                                       accept=".xlsx,.xls"
+                                       required>
+                                <div class="mt-2">
+                                    <i class="fas fa-cloud-upload-alt fa-2x text-muted mb-2"></i>
+                                    <p class="mb-0 text-muted">
+                                        Haz clic para seleccionar el archivo del inventario actual
+                                    </p>
+                                    <small class="text-muted">Archivos Excel (.xlsx, .xls) - Máximo 16MB</small>
+                                </div>
+                            </div>
+                            <div id="file1-info" class="mt-2" style="display: none;">
+                                <small class="text-success">
+                                    <i class="fas fa-check me-1"></i>
+                                    <span id="file1-name"></span>
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Inventario Actualizado -->
+                        <div class="mb-4">
+                            <label for="inventario_actualizado" class="form-label">
+                                <i class="fas fa-file-excel text-info me-2"></i>
+                                <strong>Inventario Actualizado</strong>
+                            </label>
+                            <div class="file-upload-area" id="upload-area-2">
+                                <input type="file"
+                                       class="form-control"
+                                       id="inventario_actualizado"
+                                       name="inventario_actualizado"
+                                       accept=".xlsx,.xls"
+                                       required>
+                                <div class="mt-2">
+                                    <i class="fas fa-cloud-upload-alt fa-2x text-muted mb-2"></i>
+                                    <p class="mb-0 text-muted">
+                                        Haz clic para seleccionar el archivo del inventario actualizado
+                                    </p>
+                                    <small class="text-muted">Archivos Excel (.xlsx, .xls) - Máximo 16MB</small>
+                                </div>
+                            </div>
+                            <div id="file2-info" class="mt-2" style="display: none;">
+                                <small class="text-success">
+                                    <i class="fas fa-check me-1"></i>
+                                    <span id="file2-name"></span>
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Botones -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary me-md-2">
+                                <i class="fas fa-arrow-left me-1"></i>
+                                Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary" id="submitBtn" disabled>
+                                <i class="fas fa-upload me-1"></i>
+                                Subir y Continuar
+                            </button>
+                        </div>
+
+                        <!-- Barra de progreso -->
+                        <div class="progress-container mt-3">
+                            <div class="progress">
+                                <div class="progress-bar progress-bar-striped progress-bar-animated"
+                                     role="progressbar"
+                                     style="width: 0%"
+                                     id="uploadProgress">
+                                </div>
+                            </div>
+                            <small class="text-muted mt-1 d-block">Subiendo archivos...</small>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Información adicional -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Requisitos de los Archivos
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Formato</h6>
+                            <ul class="list-unstyled small">
+                                <li><i class="fas fa-check text-success me-1"></i> Archivos Excel (.xlsx, .xls)</li>
+                                <li><i class="fas fa-check text-success me-1"></i> Tamaño máximo: 16MB</li>
+                                <li><i class="fas fa-check text-success me-1"></i> Estructura tabular con encabezados</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="text-primary">Columnas Requeridas</h6>
+                            <ul class="list-unstyled small">
+                                <li><i class="fas fa-check text-success me-1"></i> CODIGO (obligatorio)</li>
+                                <li><i class="fas fa-check text-success me-1"></i> EQUIPO</li>
+                                <li><i class="fas fa-check text-success me-1"></i> NOMBRES Y APELLIDOS COMPLETOS</li>
+                                <li><i class="fas fa-check text-success me-1"></i> DEPENDENCIA</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const file1Input = document.getElementById('inventario_actual');
+    const file2Input = document.getElementById('inventario_actualizado');
+    const submitBtn = document.getElementById('submitBtn');
+    const form = document.getElementById('uploadForm');
+    const progressContainer = document.querySelector('.progress-container');
+    const progressBar = document.getElementById('uploadProgress');
+
+    function updateFileName(input, infoDiv, nameSpan) {
+        if (input.files.length > 0) {
+            const fileName = input.files[0].name;
+            nameSpan.textContent = fileName;
+            infoDiv.style.display = 'block';
+        } else {
+            infoDiv.style.display = 'none';
+        }
+        checkFormValid();
+    }
+
+    function checkFormValid() {
+        const file1Valid = file1Input.files.length > 0;
+        const file2Valid = file2Input.files.length > 0;
+        submitBtn.disabled = !(file1Valid && file2Valid);
+    }
+
+    // Event listeners para mostrar nombres de archivos
+    file1Input.addEventListener('change', function() {
+        updateFileName(this, document.getElementById('file1-info'), document.getElementById('file1-name'));
+    });
+
+    file2Input.addEventListener('change', function() {
+        updateFileName(this, document.getElementById('file2-info'), document.getElementById('file2-name'));
+    });
+
+    // Validación de archivos
+    function validateFile(file) {
+        const validTypes = ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                           'application/vnd.ms-excel'];
+        const maxSize = 16 * 1024 * 1024; // 16MB
+
+        if (!validTypes.includes(file.type) && !file.name.match(/\.(xlsx|xls)$/i)) {
+            alert('Por favor selecciona un archivo Excel válido (.xlsx o .xls)');
+            return false;
+        }
+
+        if (file.size > maxSize) {
+            alert('El archivo es demasiado grande. Máximo 16MB permitido.');
+            return false;
+        }
+
+        return true;
+    }
+
+    // Validar archivos al seleccionar
+    file1Input.addEventListener('change', function() {
+        if (this.files.length > 0 && !validateFile(this.files[0])) {
+            this.value = '';
+            document.getElementById('file1-info').style.display = 'none';
+            checkFormValid();
+        }
+    });
+
+    file2Input.addEventListener('change', function() {
+        if (this.files.length > 0 && !validateFile(this.files[0])) {
+            this.value = '';
+            document.getElementById('file2-info').style.display = 'none';
+            checkFormValid();
+        }
+    });
+
+    // Manejo del envío del formulario
+    form.addEventListener('submit', function(e) {
+        // Mostrar barra de progreso
+        progressContainer.style.display = 'block';
+        submitBtn.disabled = true;
+
+        // Simular progreso de subida
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += Math.random() * 15;
+            if (progress > 90) progress = 90;
+            progressBar.style.width = progress + '%';
+        }, 200);
+
+        // El formulario se envía normalmente
+        // La barra de progreso se ocultará cuando se recargue la página
+    });
+
+    // Drag and drop functionality
+    function setupDragAndDrop(uploadArea, fileInput) {
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#667eea';
+            uploadArea.style.backgroundColor = '#f8f9fa';
+        });
+
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#dee2e6';
+            uploadArea.style.backgroundColor = '';
+        });
+
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#dee2e6';
+            uploadArea.style.backgroundColor = '';
+
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                fileInput.files = files;
+                fileInput.dispatchEvent(new Event('change'));
+            }
+        });
+    }
+
+    setupDragAndDrop(document.getElementById('upload-area-1'), file1Input);
+    setupDragAndDrop(document.getElementById('upload-area-2'), file2Input);
+});
+</script>
+{% endblock %}
